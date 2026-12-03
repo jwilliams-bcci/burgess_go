@@ -186,7 +186,9 @@ class CommunityDetailScreen extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: _getColorForRate(rate).withOpacity(0.1),
+                              color: _getColorForRate(
+                                rate,
+                              ).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -299,7 +301,7 @@ class CommunityDetailScreen extends StatelessWidget {
           elevation: 0,
           margin: const EdgeInsets.only(bottom: 8),
           shape: RoundedRectangleBorder(
-            side: BorderSide(color: Colors.red.withOpacity(0.3)),
+            side: BorderSide(color: Colors.red.withValues(alpha: 0.3)),
             borderRadius: BorderRadius.circular(8),
           ),
           child: ListTile(

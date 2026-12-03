@@ -2,6 +2,7 @@ import 'package:burgess_go/core/models/inspection/inspection.dart';
 import 'package:burgess_go/core/models/inspection/submission_detail.dart';
 import 'package:burgess_go/core/models/location/location.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'dart:async';
 import '../core/models/user/user_profile.dart';
@@ -54,14 +55,14 @@ class FirestoreService {
     Stream<List<Inspection>> locationOverrideStream = Stream.value([]);
 
     if (user.locationIds.isNotEmpty) {
-      print("🔍 Debug: Querying specific locations: ${user.locationIds}");
+      debugPrint("🔍 Debug: Querying specific locations: ${user.locationIds}");
 
       locationOverrideStream = baseQuery
           .where('locationId', whereIn: user.locationIds)
           .orderBy('inspectionDate', descending: true)
           .snapshots()
           .map((snap) {
-            print(
+            debugPrint(
               "🔍 Debug: Found ${snap.docs.length} location-specific inspections",
             );
             return _mapQuerySnapshotToInspections(snap);
@@ -149,7 +150,7 @@ class FirestoreService {
           .map((doc) => SubmissionDetail.fromFirestore(doc))
           .toList();
     } catch (e) {
-      print("Error fetching details: $e");
+      debugPrint("Error fetching details: $e");
       return [];
     }
   }
@@ -182,7 +183,7 @@ class FirestoreService {
 
         loadedLocations.addAll(chunkLocations);
       } catch (e) {
-        print("Error fetching location chunk: $e");
+        debugPrint("Error fetching location chunk: $e");
       }
     }
 
@@ -192,9 +193,6 @@ class FirestoreService {
 
   List<Inspection> _mapQuerySnapshotToInspections(QuerySnapshot snapshot) {
     return snapshot.docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
-      // Ensure the ID is passed if it's not in the data body
-      // data['id'] = doc.id;
       return Inspection.fromFirestore(doc);
     }).toList();
   }
@@ -226,7 +224,7 @@ class FirestoreService {
     // Note: This relies on 'rxdart' or manual merging.
     // SIMPLE VERSION: Just return the first chunk for now to prevent crashes,
     // unless you want to add the 'rxdart' package.
-    print(
+    debugPrint(
       "Warning: User has >10 scopes. Returning first 10 only for performance.",
     );
     return streams[0];

@@ -78,6 +78,7 @@ class InspectionManagementScreen extends ConsumerWidget {
                           final holidays = await ref.read(
                             holidayProvider.future,
                           );
+                          if (!context.mounted) return;
 
                           final result = await showDialog<Map<String, dynamic>>(
                             context: context,
@@ -86,6 +87,7 @@ class InspectionManagementScreen extends ConsumerWidget {
                               companyHolidays: holidays,
                             ),
                           );
+                          if (!context.mounted) return;
 
                           if (result != null && result['date'] != null) {
                             controller.scheduleReinspection(
@@ -126,6 +128,7 @@ class InspectionManagementScreen extends ConsumerWidget {
                           final holidays = await ref.read(
                             holidayProvider.future,
                           );
+                          if (!context.mounted) return;
 
                           final result = await showDialog<Map<String, dynamic>>(
                             context: context,
@@ -134,6 +137,7 @@ class InspectionManagementScreen extends ConsumerWidget {
                               companyHolidays: holidays,
                             ),
                           );
+                          if (!context.mounted) return;
 
                           if (result != null && result['date'] != null) {
                             controller.rescheduleInspectionDate(
@@ -184,7 +188,7 @@ class InspectionManagementScreen extends ConsumerWidget {
               // LOADING OVERLAY
               if (state.isLoading)
                 Container(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   child: const Center(child: CircularProgressIndicator()),
                 ),
             ],

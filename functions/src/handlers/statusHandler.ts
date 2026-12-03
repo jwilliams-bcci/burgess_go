@@ -1,19 +1,32 @@
-import { sendPushToUser } from "../utils/pushHelper";
+import {sendPushToUser} from "../utils/pushHelper";
 import * as logger from "firebase-functions/logger";
+import {DocumentData} from "firebase-admin/firestore";
 
-export async function handleStatusChange(inspectionId: string, before: any, after: any) {
+/**
+ * Sends a push notification when an inspection status transitions.
+ * @param {string} inspectionId The Firestore inspection document ID.
+ * @param {DocumentData} before Document state before the write.
+ * @param {DocumentData} after Document state after the write.
+ */
+export async function handleStatusChange(
+  inspectionId: string,
+  before: DocumentData,
+  after: DocumentData
+): Promise<void> {
   const superId = after.superintendentSecurityUserId;
   if (!superId) {
     logger.warn(
-      `Inspection ${inspectionId} status changed, but superintendentSecurityUserId is missing/null.`
+      `Inspection ${inspectionId} status changed, ` +
+      "but superintendentSecurityUserId is missing/null."
     );
     return;
   }
 
   logger.info(
-    `Handling status change for inspection ${inspectionId} (superId=${superId}): ` +
-    `statusId ${before.inspectionStatusId} -> ${after.inspectionStatusId}, ` +
-    `isComplete ${before.isComplete} -> ${after.isComplete}`
+    `Handling status change for inspection ${inspectionId} ` +
+    `(superId=${superId}): statusId ${before.inspectionStatusId} -> ` +
+    `${after.inspectionStatusId}, isComplete ${before.isComplete} -> ` +
+    `${after.isComplete}`
   );
 
   const type = after.inspectionType || "Inspection";
@@ -62,7 +75,6 @@ export async function handleStatusChange(inspectionId: string, before: any, afte
   }
 
   // 4. COMPLETED (isComplete flag is flipped to true)
-  // 🚨 Updated to isComplete!
   if (before.isComplete !== true && after.isComplete === true) {
     await sendPushToUser(
       superId,

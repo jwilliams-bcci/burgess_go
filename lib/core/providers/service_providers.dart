@@ -2,7 +2,6 @@ import 'package:burgess_go/core/services/api_client.dart';
 import 'package:burgess_go/features/sync/services/sync_service.dart';
 import 'package:burgess_go/services/ai_service.dart';
 import 'package:burgess_go/services/firestore_service.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/services/auth_service.dart';
 import '../services/logging_service.dart';

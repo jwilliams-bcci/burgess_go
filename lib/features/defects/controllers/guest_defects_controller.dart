@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:burgess_go/core/providers/service_providers.dart';
 import 'package:burgess_go/core/models/inspection/inspection.dart';
 import 'package:burgess_go/core/models/inspection/submission_detail.dart';
 import 'package:burgess_go/features/defects/states/defects_state.dart';
@@ -255,7 +256,7 @@ class GuestDefectsController extends Notifier<GuestDefectsState> {
         );
       }
     } catch (e) {
-      print("Upload error: $e");
+      ref.read(loggingServiceProvider).error("Upload error: $e");
     }
   }
 
@@ -293,7 +294,7 @@ class GuestDefectsController extends Notifier<GuestDefectsState> {
         state = state.copyWith(completedItems: newCompleted);
       }
     } catch (e) {
-      print("Mark complete error: $e");
+      ref.read(loggingServiceProvider).error("Mark complete error: $e");
     }
   }
 }

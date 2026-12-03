@@ -1,7 +1,6 @@
 import 'package:burgess_go/core/providers/service_providers.dart';
 import 'package:burgess_go/features/inspections/models/reschedule_inspection_request.dart';
 import 'package:burgess_go/features/inspections/models/schedule_reinspection_request.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:burgess_go/core/models/location/location.dart';

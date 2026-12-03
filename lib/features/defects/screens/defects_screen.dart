@@ -161,7 +161,7 @@ class DefectsScreen extends ConsumerWidget {
                 )
               : Checkbox(
                   value: isSelected,
-                  onChanged: (_) => controller.toggleSelection(detail.id!),
+                  onChanged: (_) => controller.toggleSelection(detail.id),
                 ),
           Expanded(
             child: Column(
@@ -231,7 +231,7 @@ class DefectsScreen extends ConsumerWidget {
       context: context,
       builder: (_) => SignOffDialog(
         onSubmit: (bytes, photo) =>
-            controller.markAsRepaired(inspectionId, detail.id!),
+            controller.markAsRepaired(inspectionId, detail.id),
       ),
     );
   }

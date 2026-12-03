@@ -73,9 +73,12 @@ class ClosedLocationsScreen extends ConsumerWidget {
                       .doc(location.locationId.toString())
                       .update({'isClosedOut': false});
 
+                  if (!context.mounted) return;
                   // Optional: Show a quick snackbar confirmation
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Home returned to active list')),
+                    const SnackBar(
+                      content: Text('Home returned to active list'),
+                    ),
                   );
                 },
               );

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../core/models/location/location.dart';
 import '../../../core/models/inspection/inspection.dart';
-import '../../../../services/firestore_service.dart';
 
 // --- VIEW MODELS (Keep these consistent) ---
 class CommunityInfo {
@@ -68,10 +67,9 @@ class DashboardState {
 // We wrap the state in AsyncValue to handle loading/error states cleanly
 class DashboardController extends StateNotifier<AsyncValue<DashboardState>> {
   final Ref ref;
-  final FirestoreService _firestoreService = FirestoreService();
 
   StreamSubscription? _subscription;
-  List<Inspection> _rawInspections = []; // Internal cache for filtering
+  final List<Inspection> _rawInspections = []; // Internal cache for filtering
 
   // Constructor
   DashboardController(this.ref) : super(const AsyncValue.loading()) {

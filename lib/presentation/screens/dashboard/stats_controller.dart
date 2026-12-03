@@ -101,17 +101,19 @@ class StatsController extends StateNotifier<AsyncValue<DashboardStats>> {
     for (var i in inspections) {
       // Classify Status
       final status = ResolutionHelper.classify(i.resolution);
-      if (status == InspectionStatus.pass)
+      if (status == InspectionStatus.pass) {
         passed++;
-      else if (status == InspectionStatus.fail)
+      } else if (status == InspectionStatus.fail) {
         failed++;
-      else
+      } else {
         cancelled++;
+      }
 
       // Bucket by Community
       final commName = i.community ?? "Unknown";
-      if (!communityBuckets.containsKey(commName))
+      if (!communityBuckets.containsKey(commName)) {
         communityBuckets[commName] = [];
+      }
       communityBuckets[commName]!.add(i);
 
       // Bucket by Superintendent
@@ -123,8 +125,9 @@ class StatsController extends StateNotifier<AsyncValue<DashboardStats>> {
 
       // Bucket by Lifecycle
       final lifecycleKey = "${i.locationId}_${i.inspectionTypeId}";
-      if (!lifecycleBuckets.containsKey(lifecycleKey))
+      if (!lifecycleBuckets.containsKey(lifecycleKey)) {
         lifecycleBuckets[lifecycleKey] = [];
+      }
       lifecycleBuckets[lifecycleKey]!.add(i);
     }
 
@@ -207,12 +210,13 @@ class StatsController extends StateNotifier<AsyncValue<DashboardStats>> {
 
       for (var i in items) {
         final status = ResolutionHelper.classify(i.resolution);
-        if (status == InspectionStatus.pass)
+        if (status == InspectionStatus.pass) {
           sPass++;
-        else if (status == InspectionStatus.fail)
+        } else if (status == InspectionStatus.fail) {
           sFail++;
-        else
+        } else {
           sCancel++;
+        }
       }
 
       superStatsList.add(
@@ -289,11 +293,13 @@ class ResolutionHelper {
     if (resolution == null) return InspectionStatus.other;
     final res = resolution.trim().toLowerCase();
 
-    if (res == 'passed' || res == 'performed' || res == 'correct & proceed')
+    if (res == 'passed' || res == 'performed' || res == 'correct & proceed') {
       return InspectionStatus.pass;
+    }
     if (res == 'failed' || res == 'not ready') return InspectionStatus.fail;
-    if (res.contains('cancelled before') || res.contains('deferred'))
+    if (res.contains('cancelled before') || res.contains('deferred')) {
       return InspectionStatus.cancelNoFee;
+    }
     if (res.contains('cancelled in field')) return InspectionStatus.cancelFee;
 
     return InspectionStatus.other;

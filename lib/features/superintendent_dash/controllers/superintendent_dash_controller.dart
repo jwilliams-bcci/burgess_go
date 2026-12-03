@@ -3,7 +3,6 @@ import 'package:burgess_go/features/inspections/models/reschedule_inspection_req
 import 'package:burgess_go/features/superintendent_dash/states/superintendent_dash_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:burgess_go/core/providers/service_providers.dart';
-import 'package:burgess_go/core/models/inspection/inspection.dart';
 import 'package:burgess_go/features/auth/controllers/auth_controller.dart';
 import 'package:burgess_go/features/inspections/repositories/inspection_repository.dart';
 import 'package:burgess_go/features/locations/repositories/location_repository.dart';

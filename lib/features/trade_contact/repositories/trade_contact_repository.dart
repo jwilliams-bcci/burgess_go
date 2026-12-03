@@ -1,5 +1,6 @@
 import 'package:burgess_go/features/trade_contact/models/trade_contact.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final tradeContactRepositoryProvider = Provider<TradeContactRepository>((ref) {
@@ -24,7 +25,7 @@ class TradeContactRepository {
                 .map((doc) => TradeContact.fromFirestore(doc))
                 .toList();
           } catch (e) {
-            print("🚨 ERROR parsing TradeContact: $e");
+            debugPrint("🚨 ERROR parsing TradeContact: $e");
             return <TradeContact>[];
           }
         });

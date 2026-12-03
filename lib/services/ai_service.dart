@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../core/models/inspection/inspection.dart';
 
@@ -30,7 +31,7 @@ Defect: $description
       final response = await _model.generateContent(content);
       return response.text ?? "Unable to generate explanation.";
     } catch (e) {
-      print("AI Service Error: $e");
+      debugPrint("AI Service Error: $e");
       return "Could not contact Code Assistant.";
     }
   }
@@ -69,7 +70,7 @@ INSTRUCTIONS:
 
       return response.text ?? "I couldn't find that information.";
     } catch (e) {
-      print("AI Data Error: $e");
+      debugPrint("AI Data Error: $e");
       return "Error analyzing data.";
     }
   }
@@ -99,12 +100,13 @@ INSTRUCTIONS:
       // Simplify Status (Pass/Fail/Cancel)
       String status = "Other";
       final r = (i.resolution ?? '').toLowerCase();
-      if (r.contains('pass') || r.contains('performed'))
+      if (r.contains('pass') || r.contains('performed')) {
         status = "PASS";
-      else if (r.contains('fail') || r.contains('not ready'))
+      } else if (r.contains('fail') || r.contains('not ready')) {
         status = "FAIL";
-      else if (r.contains('cancel') || r.contains('defer'))
+      } else if (r.contains('cancel') || r.contains('defer')) {
         status = "CNCL";
+      }
 
       final comm = i.community ?? "N/A";
       final addr = i.address ?? "No Addr";

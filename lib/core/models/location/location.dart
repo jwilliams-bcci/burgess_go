@@ -4,7 +4,6 @@ import 'package:burgess_go/core/models/location/location_attachment.dart';
 import 'package:burgess_go/core/models/location/location_history.dart';
 import 'package:burgess_go/utils/json_helper.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 class Location {
   final int locationId;

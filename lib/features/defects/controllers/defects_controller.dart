@@ -83,7 +83,7 @@ class DefectsController extends Notifier<DefectsState> {
       await _firestoreService.updateDefectStatus(inspectionId, defectId, 6);
       // Because we use a StreamProvider, the UI will instantly auto-refresh!
     } catch (e) {
-      print("Error updating defect: $e");
+      ref.read(loggingServiceProvider).error("Error updating defect: $e");
     }
   }
 

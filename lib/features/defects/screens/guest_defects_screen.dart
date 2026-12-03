@@ -44,7 +44,7 @@ class _GuestDefectsScreenState extends ConsumerState<GuestDefectsScreen> {
     try {
       final explanation = await _aiService.explainDefect(
         detail.defectCategory ?? "General",
-        detail.itemDescription ?? "Unknown defect",
+        detail.itemDescription,
       );
 
       if (mounted) _showAIResultDialog(detail, explanation);
@@ -266,7 +266,7 @@ class _GuestDefectsScreenState extends ConsumerState<GuestDefectsScreen> {
                     ),
                   ),
                 Text(
-                  detail.itemDescription ?? 'No Description',
+                  detail.itemDescription,
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 if (detail.comment != null && detail.comment!.isNotEmpty)
@@ -313,7 +313,9 @@ class _GuestDefectsScreenState extends ConsumerState<GuestDefectsScreen> {
                           tooltip: "Explain Code Violation",
                           onPressed: () => _analyzeDefect(detail),
                           style: IconButton.styleFrom(
-                            backgroundColor: Colors.purple.withOpacity(0.05),
+                            backgroundColor: Colors.purple.withValues(
+                              alpha: 0.05,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -378,16 +380,14 @@ class _GuestDefectsScreenState extends ConsumerState<GuestDefectsScreen> {
                         ),
                         tooltip: "Mark Complete",
                         onPressed: () {
-                          if (detail.id != null) {
-                            ref
-                                .read(guestDefectsControllerProvider.notifier)
-                                .markItemComplete(
-                                  widget.inspectionId,
-                                  widget.listId,
-                                  detail.id!,
-                                );
-                          }
-                        },
+                          ref
+                              .read(guestDefectsControllerProvider.notifier)
+                              .markItemComplete(
+                                widget.inspectionId,
+                                widget.listId,
+                                detail.id,
+                              );
+                                                },
                       ),
                     Column(
                       children: [
@@ -402,13 +402,13 @@ class _GuestDefectsScreenState extends ConsumerState<GuestDefectsScreen> {
                               source: ImageSource.camera,
                               imageQuality: 70,
                             );
-                            if (image != null && detail.id != null) {
+                            if (image != null) {
                               ref
                                   .read(guestDefectsControllerProvider.notifier)
                                   .uploadTradePhoto(
                                     widget.inspectionId,
                                     widget.listId,
-                                    detail.id!,
+                                    detail.id,
                                     image,
                                   );
                             }

@@ -172,8 +172,9 @@ class DispatchController extends Notifier<DispatchState> {
         context.pop();
 
         String successMessage = "Link Copied to Clipboard!";
-        if (method == 'sms')
+        if (method == 'sms') {
           successMessage = "Text message opened & Link Copied!";
+        }
         if (method == 'email') successMessage = "Email opened & Link Copied!";
 
         ScaffoldMessenger.of(context).showSnackBar(

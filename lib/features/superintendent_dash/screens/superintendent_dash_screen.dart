@@ -1,5 +1,4 @@
 import 'package:burgess_go/core/providers/holiday_provider.dart';
-import 'package:burgess_go/features/auth/controllers/auth_controller.dart';
 import 'package:burgess_go/core/models/inspection/inspection.dart';
 import 'package:burgess_go/features/inspections/widgets/schedule_date_dialog.dart';
 import 'package:burgess_go/core/utils/scheduling_helper.dart';

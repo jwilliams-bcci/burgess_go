@@ -174,7 +174,7 @@ class _DispatchScreenState extends ConsumerState<DispatchScreen> {
           Switch(
             value: item.requirePhoto,
             onChanged: (_) => controller.togglePhotoRequirement(item.defectId),
-            activeColor: Colors.blue[900],
+            activeThumbColor: Colors.blue[900],
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),

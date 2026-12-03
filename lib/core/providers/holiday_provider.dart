@@ -16,7 +16,7 @@ final holidayProvider = FutureProvider<List<DateTime>>((ref) async {
     }
     return [];
   } catch (e) {
-    print("Failed to fetch holidays: $e");
+    ref.read(loggingServiceProvider).error("Failed to fetch holidays: $e");
     return []; // Return empty list on failure so the app doesn't crash
   }
 });

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:burgess_go/core/providers/service_providers.dart';
 import 'package:burgess_go/features/trade_contact/models/trade_contact.dart';
 import 'package:burgess_go/features/trade_contact/repositories/trade_contact_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +66,7 @@ class TradeContactController extends Notifier<AsyncValue<List<TradeContact>>> {
           .addContact(user.securityUserId, contact);
       // We don't need to manually update state because the Stream catches it automatically!
     } catch (e) {
-      print("Error adding contact: $e");
+      ref.read(loggingServiceProvider).error("Error adding contact: $e");
     }
   }
 }

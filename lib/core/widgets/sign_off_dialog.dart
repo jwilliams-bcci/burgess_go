@@ -52,6 +52,7 @@ class _SignOffDialogState extends State<SignOffDialog> {
 
     // Export signature to PNG Bytes
     final Uint8List? sigBytes = await _sigController.toPngBytes();
+    if (!mounted) return;
 
     if (sigBytes != null) {
       // Pass data back to the parent (Controller)

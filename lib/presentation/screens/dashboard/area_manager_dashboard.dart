@@ -109,7 +109,7 @@ class _AreaManagerDashboardState extends ConsumerState<AreaManagerDashboard> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withValues(alpha: 0.05),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -213,8 +213,9 @@ class _AreaManagerDashboardState extends ConsumerState<AreaManagerDashboard> {
                                   getTitlesWidget:
                                       (double value, TitleMeta meta) {
                                         if (value.toInt() >=
-                                            stats.superintendentStats.length)
+                                            stats.superintendentStats.length) {
                                           return const SizedBox();
+                                        }
                                         final fullName = stats
                                             .superintendentStats[value.toInt()]
                                             .name;
@@ -424,7 +425,7 @@ class _AreaManagerDashboardState extends ConsumerState<AreaManagerDashboard> {
                                   Expanded(
                                     flex: 2,
                                     child: Text(
-                                      "${comm.avgDaysToPass.toStringAsFixed(1)}",
+                                      comm.avgDaysToPass.toStringAsFixed(1),
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         color: Colors.blueGrey,

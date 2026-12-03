@@ -1,7 +1,6 @@
 import 'package:burgess_go/models/i_uploadable.dart';
 import 'package:burgess_go/utils/json_helper.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 class LocationAttachment implements IUploadable {

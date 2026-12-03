@@ -1,15 +1,28 @@
-import { sendPushToUser } from "../utils/pushHelper";
+import {sendPushToUser} from "../utils/pushHelper";
+import {DocumentData} from "firebase-admin/firestore";
 
-export async function handleNewMessage(inspectionId: string, before: any, after: any) {
-  const afterMsgs = after?.inspectionMessages || [];
+/**
+ * Sends a push notification when a new inspection chat message is added.
+ * @param {string} inspectionId The Firestore inspection document ID.
+ * @param {DocumentData} before Document state before the write.
+ * @param {DocumentData} after Document state after the write.
+ */
+export async function handleNewMessage(
+  inspectionId: string,
+  before: DocumentData,
+  after: DocumentData
+): Promise<void> {
+  const afterMsgs = Array.isArray(after?.inspectionMessages) ?
+    after.inspectionMessages :
+    [];
 
   // Grab the very last message in the array (the one that was just added)
   const newMessage = afterMsgs[afterMsgs.length - 1];
   if (!newMessage) return;
 
   const senderId = newMessage.senderId;
-  
-  // 🚨 THE CRITICAL FIX: Look for messageText to match your Flutter model!
+
+  // Look for messageText to match the Flutter model
   const messageText = newMessage.messageText || "Sent a new message";
 
   // Grab the SECURITY IDs that C# piped in

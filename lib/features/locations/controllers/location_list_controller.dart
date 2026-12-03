@@ -44,24 +44,4 @@ class LocationListController extends Notifier<AsyncValue<List<Location>>> {
 
     return const AsyncValue.loading();
   }
-
-  void _fetchLocations() {
-    final user = ref.read(authControllerProvider).user;
-    if (user == null) {
-      state = const AsyncValue.data([]);
-      return;
-    }
-
-    final repo = ref.read(locationRepositoryProvider);
-    _sub = repo
-        .watchLocationsForUser(user)
-        .listen(
-          (locations) {
-            state = AsyncValue.data(locations);
-          },
-          onError: (err, stack) {
-            state = AsyncValue.error(err, stack);
-          },
-        );
-  }
 }

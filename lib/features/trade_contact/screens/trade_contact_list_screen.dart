@@ -162,8 +162,9 @@ class _AddContactDialogState extends ConsumerState<_AddContactDialog> {
                   hintText: "trade@example.com",
                 ),
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty)
+                  if (val == null || val.trim().isEmpty) {
                     return null; // Optional
+                  }
                   // Standard Email Regex
                   final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
                   if (!emailRegex.hasMatch(val.trim())) {

@@ -157,16 +157,18 @@ class InspectionManagementController
   Future<void> messageConsultant(Inspection inspection) async {
     _setLoading(true);
     await Future.delayed(const Duration(seconds: 1));
-    print("TODO: Open Messaging for ${inspection.inspectionId}");
+    ref
+        .read(loggingServiceProvider)
+        .info("TODO: Open Messaging for ${inspection.inspectionId}");
     _setLoading(false);
   }
 
   Future<void> openAttachments(Inspection inspection) async {
-    print("TODO: Fetch and show attachments");
+    ref.read(loggingServiceProvider).info("TODO: Fetch and show attachments");
   }
 
   Future<void> openEnergyDocuments(Inspection inspection) async {
-    print("TODO: Fetch and show energy docs");
+    ref.read(loggingServiceProvider).info("TODO: Fetch and show energy docs");
   }
 
   void _setLoading(bool value) {
