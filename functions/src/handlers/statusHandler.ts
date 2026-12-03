@@ -19,6 +19,13 @@ export async function handleStatusChange(inspectionId: string, before: any, afte
   const type = after.inspectionType || "Inspection";
   const inspector = after.inspector || "An inspector";
   const resolution = after.resolution || "View app for details";
+  const locationId = after.locationId != null ? String(after.locationId) : "";
+  const statusDataPayload = {
+    type: "status_update",
+    inspectionId,
+    locationId,
+    inspectionType: String(type),
+  };
 
   // 1. SCHEDULED (inspectionStatusId is 1)
   // Handles both brand new creations (before is empty) and updates
@@ -27,7 +34,7 @@ export async function handleStatusChange(inspectionId: string, before: any, afte
       superId,
       "Inspection Confirmed 📅",
       `Your ${type} inspection is confirmed!`,
-      { type: "status_update", inspectionId }
+      statusDataPayload
     );
   }
 
@@ -37,7 +44,7 @@ export async function handleStatusChange(inspectionId: string, before: any, afte
       superId,
       "Inspector Assigned 👷‍♂️",
       `${inspector} will be performing your ${type} inspection.`,
-      { type: "status_update", inspectionId }
+      statusDataPayload
     );
   }
 
@@ -50,7 +57,7 @@ export async function handleStatusChange(inspectionId: string, before: any, afte
       superId,
       "Inspection Started ▶️",
       `Your ${type} inspection has started.`,
-      { type: "status_update", inspectionId }
+      statusDataPayload
     );
   }
 
@@ -61,7 +68,7 @@ export async function handleStatusChange(inspectionId: string, before: any, afte
       superId,
       "Inspection Completed ✅",
       `Your ${type} inspection has been updated. Resolution: ${resolution}`,
-      { type: "status_update", inspectionId }
+      statusDataPayload
     );
   }
 }

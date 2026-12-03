@@ -1,4 +1,3 @@
-import 'package:burgess_go/core/models/inspection/inspection.dart';
 import 'package:burgess_go/core/models/inspection/submission_detail.dart';
 import 'package:burgess_go/core/models/location/location.dart';
 import 'package:burgess_go/core/widgets/base_scaffold.dart';
@@ -23,21 +22,14 @@ import 'package:burgess_go/features/auth/screens/login_screen.dart';
 import 'package:burgess_go/features/superintendent_dash/screens/superintendent_dash_screen.dart';
 import 'package:burgess_go/features/defects/screens/guest_defects_screen.dart';
 
-import 'package:burgess_go/features/locations/repositories/location_repository.dart';
-import 'package:burgess_go/features/inspections/repositories/inspection_repository.dart';
-
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  // 🔥 THE FIX: We use .select() to only rebuild the Router if the login status
-  // actually changes. This stops background profile refreshes from destroying the navigation stack!
-  final isLoggedIn = ref.watch(
-    authControllerProvider.select((state) => state.user != null),
-  );
-  final isInitializing = ref.watch(
-    authControllerProvider.select((state) => state.isInitializing),
-  );
+  // Rebuild the Router only if login or initialization status changes.
+  // This stops background profile refreshes from destroying the navigation stack.
+  ref.watch(authControllerProvider.select((state) => state.user != null));
+  ref.watch(authControllerProvider.select((state) => state.isInitializing));
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -180,12 +172,24 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                   final locationIdStr = state.pathParameters['locationId'];
                   final locationId = int.tryParse(locationIdStr ?? '') ?? 0;
 
+                  final openChatIdStr =
+                      state.uri.queryParameters['openChatInspectionId'];
+                  final openChatInspectionId = openChatIdStr != null
+                      ? int.tryParse(openChatIdStr)
+                      : null;
+                  final initialChatTypeName =
+                      state.uri.queryParameters['inspectionType'];
+
                   final extraData = state.extra as Map<String, dynamic>?;
                   final location = extraData?['location'] as Location?;
 
                   // 1. If we passed it normally via navigation, use it!
                   if (location != null) {
-                    return LocationManagementScreen(location: location);
+                    return LocationManagementScreen(
+                      location: location,
+                      openChatInspectionId: openChatInspectionId,
+                      initialChatTypeName: initialChatTypeName,
+                    );
                   }
 
                   // 2. THE NOSQL WAY: Direct Document Lookup for Deep Links
@@ -207,6 +211,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                         );
                         return LocationManagementScreen(
                           location: fetchedLocation,
+                          openChatInspectionId: openChatInspectionId,
+                          initialChatTypeName: initialChatTypeName,
                         );
                       }
 

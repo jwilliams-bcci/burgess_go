@@ -45,6 +45,11 @@ export async function handleNewMessage(inspectionId: string, before: any, after:
     {
       type: "chat_message",
       inspectionId: inspectionId,
+      locationId: after.locationId != null ? String(after.locationId) : "",
+      inspectionType:
+        after.inspectionType != null ?
+          String(after.inspectionType) :
+          "Inspection",
     }
   );
 }

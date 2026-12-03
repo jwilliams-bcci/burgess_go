@@ -1,9 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart'; // Added for routing
+import 'package:go_router/go_router.dart';
 import 'package:burgess_go/core/providers/service_providers.dart';
+import 'package:burgess_go/core/router/app_router.dart';
+import 'package:burgess_go/features/auth/controllers/auth_controller.dart';
+import 'package:burgess_go/features/inspections/repositories/inspection_repository.dart';
 
 final pushNotificationServiceProvider = Provider(
   (ref) => PushNotificationService(ref),
@@ -12,12 +16,23 @@ final pushNotificationServiceProvider = Provider(
 class PushNotificationService {
   final Ref ref;
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
+  bool _isRoutingSetup = false;
+  RemoteMessage? _pendingMessage;
 
   PushNotificationService(this.ref);
 
-  // --- 1. TOKEN & PERMISSION LOGIC (Your Existing Code) ---
+  // --- 1. TOKEN & PERMISSION LOGIC ---
   Future<void> initPushNotifications(int userId) async {
     final logger = ref.read(loggingServiceProvider);
+
+    // Flush any cold-start notification that arrived before auth completed
+    if (_pendingMessage != null) {
+      final messageToRoute = _pendingMessage!;
+      _pendingMessage = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _handleNotificationRouting(messageToRoute);
+      });
+    }
 
     NotificationSettings settings = await _fcm.requestPermission(
       alert: true,
@@ -94,17 +109,20 @@ class PushNotificationService {
     }
   }
 
-  // --- 2. ROUTING LOGIC (The New Features) ---
-  Future<void> setupRouting(GoRouter router) async {
+  // --- 2. ROUTING LOGIC ---
+  Future<void> setupRouting([GoRouter? _]) async {
+    if (_isRoutingSetup) return;
+    _isRoutingSetup = true;
+
     // Handle taps when the app is completely closed (Terminated)
     RemoteMessage? initialMessage = await _fcm.getInitialMessage();
     if (initialMessage != null) {
-      _handleNotificationRouting(initialMessage, router);
+      await _handleNotificationRouting(initialMessage);
     }
 
     // Handle taps when the app is in the background (Minimized)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      _handleNotificationRouting(message, router);
+      _handleNotificationRouting(message);
     });
 
     // Handle foreground messages
@@ -116,17 +134,81 @@ class PushNotificationService {
     });
   }
 
-  void _handleNotificationRouting(RemoteMessage message, GoRouter router) {
+  Future<void> _handleNotificationRouting(RemoteMessage message) async {
+    final logger = ref.read(loggingServiceProvider);
+    final authState = ref.read(authControllerProvider);
+
+    // If auth is still initializing or the user is not yet logged in,
+    // defer routing until AuthController.loadUser() completes.
+    if (authState.isInitializing || authState.user == null) {
+      logger.info(
+        'Push Notifications: Deferring notification routing until user session is ready.',
+      );
+      _pendingMessage = message;
+      return;
+    }
+
     final data = message.data;
-    final String? type = data['type'];
-    final String? inspectionId = data['inspectionId'];
+    final String? type = data['type']?.toString();
+    final String? inspectionIdStr = data['inspectionId']?.toString();
+    String? locationIdStr = data['locationId']?.toString();
+    String? inspectionType = data['inspectionType']?.toString();
 
-    if (inspectionId == null) return;
+    if (inspectionIdStr == null || inspectionIdStr.isEmpty) return;
 
-    if (type == 'chat_message') {
-      router.push('/inspection/$inspectionId/chat');
-    } else if (type == 'status_update') {
-      router.push('/inspection/$inspectionId');
+    // Resolve locationId (and inspectionType) from Firestore if not already in the push payload
+    if (locationIdStr == null ||
+        locationIdStr.isEmpty ||
+        (type == 'chat_message' &&
+            (inspectionType == null || inspectionType.isEmpty))) {
+      final parsedInspectionId = int.tryParse(inspectionIdStr);
+      if (parsedInspectionId != null) {
+        try {
+          final inspection = await ref
+              .read(inspectionRepositoryProvider)
+              .getInspection(parsedInspectionId);
+          if (inspection != null) {
+            if (inspection.locationId != null) {
+              locationIdStr = inspection.locationId.toString();
+            }
+            if (inspection.inspectionType != null &&
+                inspection.inspectionType!.isNotEmpty) {
+              inspectionType = inspection.inspectionType;
+            }
+          }
+        } catch (e) {
+          logger.error(
+            'Push Notifications: Failed to lookup inspection $inspectionIdStr for routing: $e',
+          );
+        }
+      }
+    }
+
+    // Always read the current active GoRouter instance from Riverpod
+    final router = ref.read(goRouterProvider);
+
+    if (locationIdStr != null && locationIdStr.isNotEmpty) {
+      if (type == 'chat_message') {
+        final uri = Uri(
+          path: '/locations/$locationIdStr',
+          queryParameters: {
+            'openChatInspectionId': inspectionIdStr,
+            if (inspectionType != null && inspectionType.isNotEmpty)
+              'inspectionType': inspectionType,
+          },
+        );
+        logger.info('Push Notifications: Routing to $uri');
+        router.push(uri.toString());
+      } else {
+        logger.info('Push Notifications: Routing to /locations/$locationIdStr');
+        router.push('/locations/$locationIdStr');
+      }
+    } else {
+      // Fallback if locationId could not be resolved
+      logger.warning(
+        'Push Notifications: Could not resolve locationId for inspection $inspectionIdStr; falling back to /inspection/$inspectionIdStr',
+      );
+      router.push('/inspection/$inspectionIdStr');
     }
   }
 }

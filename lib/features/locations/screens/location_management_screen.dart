@@ -11,13 +11,94 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/location/location.dart';
 import 'package:burgess_go/features/inspections/widgets/inspection_messages_dialog.dart';
 
-class LocationManagementScreen extends ConsumerWidget {
+class LocationManagementScreen extends ConsumerStatefulWidget {
   final Location location;
+  final int? openChatInspectionId;
+  final String? initialChatTypeName;
 
-  const LocationManagementScreen({super.key, required this.location});
+  const LocationManagementScreen({
+    super.key,
+    required this.location,
+    this.openChatInspectionId,
+    this.initialChatTypeName,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LocationManagementScreen> createState() =>
+      _LocationManagementScreenState();
+}
+
+class _LocationManagementScreenState
+    extends ConsumerState<LocationManagementScreen> {
+  bool _hasOpenedInitialChat = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleInitialChatIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant LocationManagementScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.openChatInspectionId != null &&
+        widget.openChatInspectionId != oldWidget.openChatInspectionId) {
+      _hasOpenedInitialChat = false;
+      _scheduleInitialChatIfNeeded();
+    }
+  }
+
+  void _scheduleInitialChatIfNeeded() {
+    final inspectionId = widget.openChatInspectionId;
+    if (inspectionId == null || _hasOpenedInitialChat) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _hasOpenedInitialChat) return;
+      _hasOpenedInitialChat = true;
+
+      final typeName = _resolveInspectionTypeName(inspectionId);
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (context) => InspectionMessagesDialog(
+          inspectionId: inspectionId,
+          typeName: typeName,
+        ),
+      );
+    });
+  }
+
+  String _resolveInspectionTypeName(int inspectionId) {
+    if (widget.initialChatTypeName != null &&
+        widget.initialChatTypeName!.trim().isNotEmpty) {
+      return widget.initialChatTypeName!.trim();
+    }
+
+    final matchingAvailable = widget.location.availableInspectionTypes
+        ?.where((t) => t.activeInspectionId == inspectionId)
+        .firstOrNull;
+    if (matchingAvailable != null && matchingAvailable.typeName.isNotEmpty) {
+      return matchingAvailable.typeName;
+    }
+
+    final matchingHistory = widget.location.locationHistories
+        ?.where((h) => h.inspectionId == inspectionId)
+        .firstOrNull;
+    if (matchingHistory != null && matchingHistory.inspectionType.isNotEmpty) {
+      return matchingHistory.inspectionType;
+    }
+
+    return 'Inspection';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final location = widget.location;
+
     // 1. Trigger the holiday fetch in the background so it's cached and ready!
     ref.watch(holidayProvider);
 
@@ -223,7 +304,9 @@ class LocationManagementScreen extends ConsumerWidget {
             icon: location.isClosedOut ? Icons.restore : Icons.archive,
             label: location.isClosedOut ? "Re-open" : "Close Out",
             color: location.isClosedOut ? Colors.teal : Colors.brown[600]!,
-            onTap: isBusy ? null : () => _toggleCloseStatus(context, ref),
+            onTap: isBusy
+                ? null
+                : () => _toggleCloseStatus(context, ref, location),
           ),
         ],
       ),
@@ -1209,7 +1292,11 @@ class LocationManagementScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _toggleCloseStatus(BuildContext context, WidgetRef ref) async {
+  Future<void> _toggleCloseStatus(
+    BuildContext context,
+    WidgetRef ref,
+    Location location,
+  ) async {
     final isClosing = !location.isClosedOut;
     final confirm = await showDialog<bool>(
       context: context,
