@@ -58,16 +58,17 @@ class InspectionManagementController
       final apiClient = ref.read(apiClientProvider);
 
       // Send the JSON payload from the DTO
-      await apiClient.post(endpoint, request.toJson());
+      final response = await apiClient.post(endpoint, request.toJson());
 
-      // Sync the dashboard data directly through the sync service
-      try {
-        await ref.read(syncServiceProvider).syncLocations();
-        await ref.read(syncServiceProvider).syncHeaders();
-      } catch (syncError) {
-        ref
-            .read(loggingServiceProvider)
-            .error("Background sync failed: $syncError");
+      if (response != null && response is Map<String, dynamic>) {
+        if (response.containsKey('success') && response['success'] == false) {
+          throw Exception(
+            response['message'] ?? 'The selected date is not available.',
+          );
+        }
+        if (response.containsKey('error') && response['error'] != null) {
+          throw Exception(response['error']);
+        }
       }
 
       if (context.mounted) {
@@ -114,16 +115,17 @@ class InspectionManagementController
       final apiClient = ref.read(apiClientProvider);
 
       // Send the JSON payload from the DTO
-      await apiClient.post(endpoint, request.toJson());
+      final response = await apiClient.post(endpoint, request.toJson());
 
-      // Sync the dashboard data directly through the sync service
-      try {
-        await ref.read(syncServiceProvider).syncLocations();
-        await ref.read(syncServiceProvider).syncHeaders();
-      } catch (syncError) {
-        ref
-            .read(loggingServiceProvider)
-            .error("Background sync failed: $syncError");
+      if (response != null && response is Map<String, dynamic>) {
+        if (response.containsKey('success') && response['success'] == false) {
+          throw Exception(
+            response['message'] ?? 'The selected date is not available.',
+          );
+        }
+        if (response.containsKey('error') && response['error'] != null) {
+          throw Exception(response['error']);
+        }
       }
 
       if (context.mounted) {

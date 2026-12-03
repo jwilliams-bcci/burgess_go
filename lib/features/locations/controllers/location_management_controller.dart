@@ -1,6 +1,7 @@
 import 'package:burgess_go/core/providers/service_providers.dart';
 import 'package:burgess_go/features/inspections/models/reschedule_inspection_request.dart';
 import 'package:burgess_go/features/inspections/models/schedule_reinspection_request.dart';
+import 'package:burgess_go/features/locations/repositories/location_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:burgess_go/core/models/location/location.dart';
@@ -180,7 +181,7 @@ class LocationManagementController extends Notifier<LocationManagementState> {
     state = state.copyWith(isBusy: true, errorMessage: null);
     try {
       await ref
-          .read(firestoreServiceProvider)
+          .read(locationRepositoryProvider)
           .updateLocationClosedStatus(location.locationId, isClosedOut);
 
       return true;

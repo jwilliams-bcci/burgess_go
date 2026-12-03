@@ -19,6 +19,7 @@ final locationRepositoryProvider = Provider<ILocationRepository>((ref) {
 abstract class ILocationRepository {
   Stream<List<Location>> watchLocationsForUser(UserProfile user);
   Future<Location?> getLocationById(int locationId);
+  Future<void> updateLocationClosedStatus(int locationId, bool isClosedOut);
 }
 
 // --- REPOSITORY ---
@@ -71,5 +72,18 @@ class LocationRepository implements ILocationRepository {
       _logger.error("Failed to fetch location by ID: $e");
       return null;
     }
+  }
+
+  @override
+  Future<void> updateLocationClosedStatus(
+    int locationId,
+    bool isClosedOut,
+  ) async {
+    _logger.info(
+      "Updating location $locationId isClosedOut status to $isClosedOut",
+    );
+    await _db.collection('locations').doc(locationId.toString()).update({
+      'isClosedOut': isClosedOut,
+    });
   }
 }

@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:burgess_go/core/providers/service_providers.dart';
 import 'package:burgess_go/core/models/inspection/submission_detail.dart';
 import 'package:burgess_go/features/defects/states/defects_state.dart';
-import 'package:burgess_go/services/firestore_service.dart';
+import 'package:burgess_go/features/inspections/repositories/inspection_repository.dart';
 
 // --- DATA PROVIDERS ---
 final defectsStreamProvider = StreamProvider.autoDispose
     .family<List<SubmissionDetail>, int>((ref, inspectionId) {
-      final firestoreService = FirestoreService();
-      return firestoreService.getDefectsStream(inspectionId);
+      final inspectionRepo = ref.watch(inspectionRepositoryProvider);
+      return inspectionRepo.watchDefects(inspectionId);
     });
 
 final defectGroupsProvider = Provider.autoDispose
@@ -32,7 +32,8 @@ final defectsControllerProvider =
     );
 
 class DefectsController extends Notifier<DefectsState> {
-  final FirestoreService _firestoreService = FirestoreService();
+  IInspectionRepository get _inspectionRepo =>
+      ref.read(inspectionRepositoryProvider);
 
   @override
   DefectsState build() {
@@ -80,7 +81,7 @@ class DefectsController extends Notifier<DefectsState> {
 
   Future<void> markAsRepaired(int inspectionId, String defectId) async {
     try {
-      await _firestoreService.updateDefectStatus(inspectionId, defectId, 6);
+      await _inspectionRepo.updateDefectStatus(inspectionId, defectId, 6);
       // Because we use a StreamProvider, the UI will instantly auto-refresh!
     } catch (e) {
       ref.read(loggingServiceProvider).error("Error updating defect: $e");

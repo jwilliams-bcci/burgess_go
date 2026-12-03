@@ -102,16 +102,8 @@ class SuperintendentDashController extends Notifier<SuperintendentDashState> {
   }
 
   Future<void> syncDashboard() async {
-    state = state.copyWith(isLoading: true);
-    try {
-      await ref.read(syncServiceProvider).syncLocations();
-      await ref.read(syncServiceProvider).syncHeaders();
-      ref.read(loggingServiceProvider).info("Manual dashboard sync complete.");
-    } catch (e) {
-      ref.read(loggingServiceProvider).error("Sync failed: $e");
-    } finally {
-      state = state.copyWith(isLoading: false);
-    }
+    _inspectionSub?.cancel();
+    _init();
   }
 
   // --- BUSINESS LOGIC: Reinspection Scheduling ---
@@ -152,9 +144,6 @@ class SuperintendentDashController extends Notifier<SuperintendentDashState> {
 
       logger.info("Dashboard: Success! Scheduled reinspection.");
 
-      // Automatically refresh the dashboard so the item clears off the action board
-      await syncDashboard();
-
       return true;
     } catch (e, stackTrace) {
       logger.error(
@@ -164,7 +153,7 @@ class SuperintendentDashController extends Notifier<SuperintendentDashState> {
       );
       return false;
     } finally {
-      // Ensure we clear the loading state even if sync fails
+      // Ensure we clear the loading state
       state = state.copyWith(isLoading: false);
     }
   }
@@ -208,9 +197,6 @@ class SuperintendentDashController extends Notifier<SuperintendentDashState> {
       logger.info(
         "Dashboard: Success! Rescheduled inspection ID: $inspectionId",
       );
-
-      // Refresh dashboard schedule list to reflect new date
-      await syncDashboard();
 
       return true;
     } catch (e, stackTrace) {

@@ -51,10 +51,9 @@ burgess_go/
 │   │   ├── inspections/              # Inspection detail view, reschedule/reinspection DTOs, chat messages
 │   │   ├── defects/                  # Defect triage, Trade Punch List dispatch, Guest magic-link portal
 │   │   ├── locations/                # Active/Closed locations, Add Location flow, Location management
-│   │   ├── trade_contact/            # User-scoped trade contractor address book
-│   │   └── sync/                     # Foundation SQL <-> Firestore synchronization triggers
+│   │   └── trade_contact/            # User-scoped trade contractor address book
 │   ├── presentation/                 # Legacy/secondary screens (Area Manager Dashboard, AI Chat Dialog)
-│   ├── services/                     # Legacy/shared FirestoreService and Gemini AIService
+│   ├── services/                     # Shared Gemini AIService
 │   ├── models/                       # Shared interfaces (i_uploadable.dart)
 │   └── utils/                        # JSON/Timestamp serialization helpers (json_helper.dart)
 ├── functions/                        # Firebase Cloud Functions (TypeScript)
@@ -80,8 +79,8 @@ burgess_go/
 ### Hybrid Data Architecture (CQRS-style Read/Write Split)
 The system uses a hybrid architecture bridging a legacy C#/.NET SQL backend (**Foundation API** at `https://m.burgess-inc.com`) and **Cloud Firestore**:
 1. **Reads (Real-Time NoSQL)**: The Flutter app primarily reads and streams domain entities (`inspections`, `locations`, `submissionDetails`, `trade_lists`, `users/{id}/contacts`) directly from Cloud Firestore via repositories (`InspectionRepository`, `LocationRepository`, `TradeContactRepository`).
-2. **Writes & Commands (REST API + Sync)**: Mutating business operations (creating locations, scheduling inspections, rescheduling, requesting reinspections) are sent as strongly typed DTOs via `ApiClient` (`POST /v1/burgessgo/...`) to the Foundation API.
-3. **Synchronization (`SyncService`)**: After mutating state on the Foundation API, controllers trigger `SyncService` (`/v1/burgessgo/sync/locations`, `/v1/burgessgo/sync/headers`, `/v1/burgessgo/sync/locations/{id}/inspections`), instructing the backend to push updated SQL records into Firestore, which then stream reactively to the UI.
+2. **Writes & Commands (REST API + Server-Side Sync)**: Mutating business operations (creating locations, scheduling inspections, rescheduling, requesting reinspections) are sent as strongly typed DTOs via `ApiClient` (`POST /v1/burgessgo/...`) to the Foundation API.
+3. **Automatic Server-Side Synchronization (`IKeystoneSyncService`)**: When a mutating operation succeeds on the Foundation API, the C# service (`LocationService` / `InspectionService`) automatically pushes the updated SQL inspection and parent location documents into Firestore (preserving Firestore-only fields via `ToSafeUpdateMap()`), which then stream reactively to the UI.
 4. **Direct Firestore Writes**: Tactical collaborative features (defect status updates, trade punch list dispatches, inspection chat messages, trade contacts, and FCM `user_tokens`) write directly to Firestore and Firebase Storage.
 
 ### Authentication & Token Exchange Flow
@@ -93,7 +92,7 @@ Managed by `AuthService` (`lib/features/auth/services/auth_service.dart`) and `A
 
 ### State Management & Dependency Injection
 - **Riverpod 3 (`Notifier` / `NotifierProvider`)**: Feature controllers extend `Notifier<TState>` or `AutoDisposeNotifier<TState>` paired with immutable state classes implementing `.copyWith()`.
-- **Core Service Providers (`lib/core/providers/service_providers.dart`)**: Registers singletons for `loggingServiceProvider`, `authServiceProvider`, `apiClientProvider`, `syncServiceProvider`, `aiServiceProvider`, and `firestoreServiceProvider`.
+- **Core Service Providers (`lib/core/providers/service_providers.dart`)**: Registers singletons for `loggingServiceProvider`, `authServiceProvider`, `apiClientProvider`, and `aiServiceProvider`.
 
 ### Routing & Deep Linking
 - `goRouterProvider` watches `authControllerProvider.select((s) => s.user != null)` and `isInitializing` to avoid resetting the navigation stack on background profile updates.
